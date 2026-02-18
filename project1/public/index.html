@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Love</title>
+
+<style>
+body{
+    font-family:Arial;
+    overflow:hidden;
+    height:100vh;
+    margin:0;
+}
+
+.background1{
+    position:relative;
+    background:linear-gradient(13deg,#f5797e,#e6b3f0,#62a0e7);
+    height:100vh;
+}
+
+/* ===== BUTTON ===== */
+.btns{
+    position:absolute;
+    top:75%;
+    left:50%;
+    transform:translate(-50%,-50%);
+}
+#btnLove:active{
+    background:rgb(252,110,245);
+    transform:scale(0.95);
+}
+#btnLove{
+    background:rgb(247,144,247);
+    box-shadow:0 10px 20px rgb(247,144,247);
+    color:white;
+    padding:10px 30px;
+    font-size:25px;
+    border-radius:100px;
+    border:2px solid rgb(56,56,56);
+    cursor:pointer;
+}
+
+/* ===== HEART ===== */
+.heart, .heart2{
+    position:absolute;
+    top:30%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+}
+.heart{ left:70%; }
+.heart2{ left:30%; }
+
+svg{ width:200px; }
+
+.score{
+    color:white;
+    font-size:40px;
+}
+
+/* ===== TIM BAY ===== */
+.flyHeart{
+    position:absolute;
+    font-size:30px;
+    pointer-events:none;
+    text-shadow:0 0 10px pink;
+}
+
+/* ===== BÓNG BÓNG ===== */
+.sparkle{
+    position:absolute;
+    width:25px;
+    height:25px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, white, rgba(255,255,255,0.2));
+    box-shadow:0 0 15px rgba(255,255,255,0.9);
+    animation:sparkleMove 2s infinite ease-in-out;
+    pointer-events:none;
+}
+
+.heart .sparkle{ top:20px; right:30px; }
+.heart2 .sparkle{ top:20px; right:30px; }
+
+@keyframes sparkleMove{
+    0%{ transform:translate(0,0) scale(1); opacity:0.8; }
+    50%{ transform:translate(5px,-5px) scale(1.2); opacity:1; }
+    100%{ transform:translate(0,0) scale(1); opacity:0.8; }
+}
+</style>
+</head>
+
+<body>
+<div class="background1">
+
+<div class="btns">
+    <button id="btnLove" onclick="getLove()">None</button>
+</div>
+
+<!-- ❤️ TIM TRÁI -->
+<div class="heart2">
+<div class="sparkle"></div>
+
+<svg viewBox="0 0 32 29">
+<defs>
+<linearGradient id="gradLeft" x1="0" y1="1" x2="0" y2="0">
+<stop id="leftStop" offset="0%" stop-color="red"/>
+<stop offset="0%" stop-color="white"/>
+</linearGradient>
+</defs>
+<path fill="url(#gradLeft)"
+d="M23.6,0c-3.4,0-6.4,2-7.6,5.1C14.8,2,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4
+c0,9.1,16,20.6,16,20.6S32,17.5,32,8.4C32,3.8,28.2,0,23.6,0z"/>
+</svg>
+
+<div id="scoreLeft" class="score">0</div>
+</div>
+
+<!-- ❤️ TIM PHẢI -->
+<div class="heart">
+<div class="sparkle"></div>
+
+<svg viewBox="0 0 32 29">
+<defs>
+<linearGradient id="gradRight" x1="0" y1="1" x2="0" y2="0">
+<stop id="rightStop" offset="0%" stop-color="red"/>
+<stop offset="0%" stop-color="white"/>
+</linearGradient>
+</defs>
+<path fill="url(#gradRight)"
+d="M23.6,0c-3.4,0-6.4,2-7.6,5.1C14.8,2,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4
+c0,9.1,16,20.6,16,20.6S32,17.5,32,8.4C32,3.8,28.2,0,23.6,0z"/>
+</svg>
+
+<div id="scoreRight" class="score">0</div>
+</div>
+
+</div>
+
+<script>
+const MAX = 200;
+
+let scoreRight = 0;
+let scoreLeft = 0;
+
+function updateHeart(score, stopID, textID){
+    let paint = Math.min(score, MAX);
+    let percent = (paint / MAX) * 100;
+
+    document.getElementById(stopID)
+        .setAttribute("offset", percent + "%");
+
+    document.getElementById(textID)
+        .innerText = score;
+}
+
+function getLove(){
+
+    let btn = document.getElementById("btnLove");
+    let heart = document.querySelector(".heart svg");
+
+    let btnRect = btn.getBoundingClientRect();
+    let heartRect = heart.getBoundingClientRect();
+
+    let fly = document.createElement("div");
+    fly.className = "flyHeart";
+    fly.innerHTML = "❤️";
+
+    fly.style.left = btnRect.left + btnRect.width/2 + "px";
+    fly.style.top  = btnRect.top  + btnRect.height/2 + "px";
+
+    document.body.appendChild(fly);
+
+    let dx = heartRect.left + heartRect.width/2
+           - (btnRect.left + btnRect.width/2);
+
+    let dy = heartRect.top + heartRect.height/2
+           - (btnRect.top + btnRect.height/2);
+
+    fly.animate([
+        { transform:"translate(0,0)", opacity:1 },
+        { transform:`translate(${dx}px,${dy}px) scale(2)`, opacity:0 }
+    ],{
+        duration:800,
+        easing:"ease-in-out"
+    });
+
+    setTimeout(()=>{
+        scoreRight++;
+        updateHeart(scoreRight,"rightStop","scoreRight");
+        fly.remove();
+    },750);
+}
+
+/* ví dụ server gửi tim trái */
+setTimeout(()=>{
+    scoreLeft = 0;
+    updateHeart(scoreLeft,"leftStop","scoreLeft");
+},300);
+
+</script>
+</body>
+</html>
